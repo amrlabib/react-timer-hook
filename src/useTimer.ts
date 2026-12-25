@@ -40,8 +40,14 @@ export default function useTimer({
   }, [onExpire]);
 
   const pause = useCallback(() => {
+    // Snapshot the true remaining time before stopping: `milliseconds` is
+    // only refreshed on interval ticks, so pausing between ticks would
+    // freeze (and later resume from) a value stale by up to one interval.
+    if (isRunning) {
+      setMilliseconds(Time.getMillisecondsFromExpiry(expiryTimestamp));
+    }
     setIsRunning(false);
-  }, []);
+  }, [isRunning, expiryTimestamp]);
 
   const restart = useCallback((newExpiryTimestamp: Date, newAutoStart = true) => {
     setInterval(customInterval);
